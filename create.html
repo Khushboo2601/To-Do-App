@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Todo</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;background:#f0f2f5;padding:30px}
+    h1{text-align:center;margin-bottom:20px}
+    form{max-width:800px;margin:auto;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+    input,select,textarea,button{padding:8px;font-size:14px}
+    button{cursor:pointer}
+    .home-link{text-align:center;margin-top:20px}
+    .home-link a{color:#3b82f6;text-decoration:none}
+  </style>
+</head>
+<body>
+  <h1>Create Todo</h1>
+  <form id="create-todo">
+    <input type="text" placeholder="Task" required>
+    <input type="date" id="due-date">
+    <select id="category"><option value="">Category</option><option>Work</option><option>Home</option><option>Urgent</option></select>
+    <select id="priority"><option value="">Priority</option><option>High</option><option>Medium</option><option>Low</option></select>
+    <input type="text" id="tags" placeholder="Tags (comma separated)">
+    <textarea id="notes" rows="1" placeholder="Notes"></textarea>
+    <button>Create</button>
+  </form>
+  <div class="home-link"><a href="index.html">← Back to Home</a></div>
+  <script>
+    document.getElementById("create-todo").addEventListener("submit",async e=>{
+      e.preventDefault();
+      const [textInput]=e.target;
+      const text=textInput.value;
+      const dueDate=document.getElementById("due-date").value;
+      const category=document.getElementById("category").value;
+      const priority=document.getElementById("priority").value;
+      const tags=document.getElementById("tags").value.split(',').map(t=>t.trim()).filter(Boolean);
+      const notes=document.getElementById("notes").value;
+      await fetch("http://localhost:3000/todos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,dueDate,category,priority,tags,notes})});
+      alert("Todo created!");
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>

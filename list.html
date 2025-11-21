@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todo List</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;background:#f0f2f5;padding:20px}
+    h1{text-align:center;margin-bottom:20px}
+    .controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:20px}
+    input,button{padding:8px;font-size:14px}
+    table{width:100%;border-collapse:collapse;background:#fff}
+    th,td{border:1px solid #ccc;padding:10px;text-align:left}
+    .completed{text-decoration:line-through;color:gray}
+    .home-link{text-align:center;margin-top:20px}
+    .home-link a{color:#3b82f6;text-decoration:none}
+  </style>
+</head>
+<body>
+  <h1>Todo List</h1>
+  <div class="controls">
+    <input type="text" id="search" placeholder="Search" oninput="renderTodos()">
+    <button onclick="setFilter('all')">All</button>
+    <button onclick="setFilter('pending')">Pending</button>
+    <button onclick="setFilter('completed')">Completed</button>
+  </div>
+  <table>
+    <thead>
+      <tr><th>Task</th><th>Due</th><th>Category</th><th>Priority</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody id="todos"></tbody>
+  </table>
+  <div class="home-link"><a href="index.html">← Back to Home</a></div>
+  <script>
+    let todos=[];
+    let currentFilter='all';
+    async function fetchTodos(){
+      const res=await fetch('http://localhost:3000/todos');
+      todos=await res.json();
+      renderTodos();
+    }
+    function setFilter(f){currentFilter=f;renderTodos();}
+    function renderTodos(){
+      const search=document.getElementById('search').value.toLowerCase();
+      const tbody=document.getElementById('todos');
+      tbody.innerHTML='';
+      todos.filter(t=>{
+        const statusMatch=currentFilter==='all'||t.status===currentFilter;
+        const searchMatch=t.text.toLowerCase().includes(search);
+        return statusMatch&&searchMatch;
+      }).forEach(t=>{
+        const tr=document.createElement('tr');
+        tr.innerHTML=`<td class="${t.status==='completed'?'completed':''}">${t.text}</td><td>${t.dueDate||'-'}</td><td>${t.category||'-'}</td><td>${t.priority||'-'}</td><td>${t.status}</td>`;
+        const actionTd=document.createElement('td');
+        const btn=document.createElement('button');
+        btn.textContent='Toggle';
+        btn.onclick=()=>toggleStatus(t);
+        actionTd.appendChild(btn);
+        tr.appendChild(actionTd);
+        tbody.appendChild(tr);
+      });
+    }
+    async function toggleStatus(todo){
+      const newStatus=todo.status==='completed'?'pending':'completed';
+      await fetch(`http://localhost:3000/todos/${todo._id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({...todo,status:newStatus})});
+      todo.status=newStatus;
+      renderTodos();
+    }
+    fetchTodos();
+  </script>
+</body>
+</html>
